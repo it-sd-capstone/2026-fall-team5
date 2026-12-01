@@ -59,28 +59,31 @@ MealDeal is a website for planning meals, tracking nutrition facts, creating rec
 
 ### Automated tests
 
-The automated tests confirm that Node.js can connect to PostgreSQL, write and read data, and that the Express server reports a working database connection. PostgreSQL must be running and `.env` must be configured first.
+The automated tests confirm that Node.js can connect to PostgreSQL and that the server's database features work: creating an account, logging in and out, saving and loading a weekly meal plan, managing a grocery list, searching recipes, and keeping each user's data private. PostgreSQL must be running and `.env` must be configured first. The tests create their own temporary accounts and remove them when they finish.
 
 ```
 npm test
 ```
 
-Expected result: three passing tests and zero failures.
+Expected result: 17 passing tests and zero failures.
 
 ### Manual tests
 
-Start the server with `npm start`, then open http://localhost:3000.
+Start the server with `npm start`, make sure the tables are created with `npm run db:init`, then open http://localhost:3000.
 
 | # | Steps | Expected result |
 |---|-------|-----------------|
 | 1 | Open http://localhost:3000/api/health | The page shows `{"status":"ok","database":"connected", ...}` |
-| 2 | Open http://localhost:3000 | The MealDeal home page loads with its styling |
-| 3 | Open http://localhost:3000/recipes.html | The Recipe Library page loads |
-| 4 | Open http://localhost:3000/meal-planner.html | The Weekly Meal Planner page loads |
-| 5 | Open http://localhost:3000/grocery-list.html | The Grocery List page loads |
-| 6 | Open http://localhost:3000/register.html and http://localhost:3000/login.html | Both account pages load with their forms |
-
-Account, recipe, meal plan, and grocery list features will be added to this table as they are connected to the database.
+| 2 | Open the Recipes page without logging in | Three starter recipes are listed |
+| 3 | On the Recipes page, search for `broccoli` | Only Grilled Chicken Bowl is shown |
+| 4 | On the Recipes page, search for `zzzz` | The message "No recipes found." appears |
+| 5 | Open the Grocery List or Meal Planner page without logging in | A message asks you to log in or create an account |
+| 6 | Create an account on the Register page | The dashboard opens and the menu shows "Log out" |
+| 7 | On the Grocery List page, add "Milk" with quantity "1 gal", check it, then refresh the page | The item is still listed and still checked |
+| 8 | On the Grocery List page, click Delete on an item | The item disappears and stays gone after a refresh |
+| 9 | On the Meal Planner page, type "Chicken Alfredo" under Monday lunch and click outside the box | "Saved Monday lunch." appears, and the text is still there after a refresh |
+| 10 | Click Log out, then log in with a wrong password | "Incorrect email or password." appears |
+| 11 | Log in with the correct password | The dashboard opens and your saved grocery list and meal plan are back |
 
 ## Usage
 

@@ -32,6 +32,8 @@
                 <label for="password">Password</label>
                 <input type="password" id="password" placeholder="Enter your password" required>
 
+                <p id="formMessage" class="form-message" role="alert"></p>
+
                 <button type="submit">Login</button>
             </form>
 
@@ -46,10 +48,23 @@
         <p>&copy; 2026 MealDeal. All rights reserved.</p>
     </footer>
 
+    <script src="api.js"></script>
     <script>
-        document.getElementById("loginForm").addEventListener("submit", function(event) {
+        document.getElementById("loginForm").addEventListener("submit", async function(event) {
             event.preventDefault();
-            alert("Login functionality will be connected to the database later.");
+            const message = document.getElementById("formMessage");
+            message.textContent = "";
+
+            try {
+                const data = await api("/api/auth/login", "POST", {
+                    email: document.getElementById("email").value,
+                    password: document.getElementById("password").value
+                });
+                saveSession(data.token, data.user);
+                window.location.href = "dashboard.html";
+            } catch (error) {
+                message.textContent = error.message;
+            }
         });
     </script>
 
