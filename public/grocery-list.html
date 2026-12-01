@@ -27,7 +27,9 @@
             <p>Keep track of the ingredients you need.</p>
         </div>
 
-        <div class="grocery-form">
+        <p id="pageMessage" class="form-message" role="alert"></p>
+
+        <div class="grocery-form" id="groceryForm">
             <input type="text" id="itemName" placeholder="Enter grocery item">
             <input type="text" id="itemQuantity" placeholder="Quantity">
             <button onclick="addItem()">Add Item</button>
@@ -43,33 +45,55 @@
         <p>&copy; 2026 MealDeal. All rights reserved.</p>
     </footer>
 
+    <script src="api.js"></script>
     <script>
-        let groceryItems = JSON.parse(localStorage.getItem("groceryItems")) || [];
+        const pageMessage = document.getElementById("pageMessage");
+        let groceryItems = [];
+
+        function showError(error) {
+            pageMessage.textContent = error.message;
+        }
 
         function displayItems() {
             const list = document.getElementById("groceryItems");
             list.innerHTML = "";
 
-            groceryItems.forEach((item, index) => {
+            groceryItems.forEach(function (item) {
                 const li = document.createElement("li");
 
-                li.innerHTML = `
-                    <label>
-                        <input type="checkbox"
-                            ${item.checked ? "checked" : ""}
-                            onchange="toggleItem(${index})">
-                        <span class="${item.checked ? "completed" : ""}">
-                            ${item.name} - ${item.quantity}
-                        </span>
-                    </label>
-                    <button onclick="deleteItem(${index})">Delete</button>
-                `;
+                const label = document.createElement("label");
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = item.checked;
+                checkbox.addEventListener("change", function () { toggleItem(item); });
 
+                const text = document.createElement("span");
+                text.textContent = item.quantity ? item.name + " - " + item.quantity : item.name;
+                if (item.checked) text.className = "completed";
+
+                label.appendChild(checkbox);
+                label.appendChild(text);
+
+                const remove = document.createElement("button");
+                remove.textContent = "Delete";
+                remove.addEventListener("click", function () { deleteItem(item); });
+
+                li.appendChild(label);
+                li.appendChild(remove);
                 list.appendChild(li);
             });
         }
 
-        function addItem() {
+        async function loadItems() {
+            try {
+                groceryItems = (await api("/api/grocery")).items;
+                displayItems();
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function addItem() {
             const name = document.getElementById("itemName").value.trim();
             const quantity = document.getElementById("itemQuantity").value.trim();
 
@@ -78,34 +102,45 @@
                 return;
             }
 
-            groceryItems.push({
-                name: name,
-                quantity: quantity,
-                checked: false
-            });
-
-            saveItems();
-
+            // Clear the boxes right away so the next item can be typed while this one saves.
             document.getElementById("itemName").value = "";
             document.getElementById("itemQuantity").value = "";
+
+            try {
+                const data = await api("/api/grocery", "POST", { name: name, quantity: quantity });
+                groceryItems.push(data.item);
+                pageMessage.textContent = "";
+                displayItems();
+            } catch (error) {
+                showError(error);
+            }
         }
 
-        function toggleItem(index) {
-            groceryItems[index].checked = !groceryItems[index].checked;
-            saveItems();
-        }
-
-        function deleteItem(index) {
-            groceryItems.splice(index, 1);
-            saveItems();
-        }
-
-        function saveItems() {
-            localStorage.setItem("groceryItems", JSON.stringify(groceryItems));
+        async function toggleItem(item) {
+            try {
+                const data = await api("/api/grocery/" + item.id, "PATCH", { checked: !item.checked });
+                item.checked = data.item.checked;
+            } catch (error) {
+                showError(error);
+            }
             displayItems();
         }
 
-        displayItems();
+        async function deleteItem(item) {
+            try {
+                await api("/api/grocery/" + item.id, "DELETE");
+                groceryItems = groceryItems.filter(function (other) { return other.id !== item.id; });
+                displayItems();
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        if (requireLogin(pageMessage)) {
+            loadItems();
+        } else {
+            document.getElementById("groceryForm").style.display = "none";
+        }
     </script>
 
 </body>

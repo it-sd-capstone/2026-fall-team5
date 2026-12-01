@@ -38,6 +38,8 @@
                 <label for="confirmPassword">Confirm Password</label>
                 <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
 
+                <p id="formMessage" class="form-message" role="alert"></p>
+
                 <button type="submit">Create Account</button>
             </form>
 
@@ -52,25 +54,37 @@
         <p>&copy; 2026 MealDeal. All rights reserved.</p>
     </footer>
 
-    <
-<script>
-    document.getElementById("registerForm").addEventListener("submit", function(event) {
+    <script src="api.js"></script>
+    <script>
+    document.getElementById("registerForm").addEventListener("submit", async function(event) {
         event.preventDefault();
+        const message = document.getElementById("formMessage");
+        message.textContent = "";
 
         const password = document.getElementById("password").value;
         const confirmPassword = document.getElementById("confirmPassword").value;
 
         if (password !== confirmPassword) {
-            alert("Passwords do not match. Please try again.");
+            message.textContent = "Passwords do not match. Please try again.";
             return;
         }
 
         if (password.length < 8) {
-            alert("Password must be at least 8 characters.");
+            message.textContent = "Password must be at least 8 characters.";
             return;
         }
 
-        alert("Passwords match! Account registration will be connected to the database later.");
+        try {
+            const data = await api("/api/auth/register", "POST", {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                password: password
+            });
+            saveSession(data.token, data.user);
+            window.location.href = "dashboard.html";
+        } catch (error) {
+            message.textContent = error.message;
+        }
     });
     </script>
 

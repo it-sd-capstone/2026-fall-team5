@@ -27,7 +27,9 @@
             <p>Plan your breakfast, lunch, and dinner for the week.</p>
         </section>
 
-        <section class="week-grid">
+        <p id="pageMessage" class="form-message" role="alert"></p>
+
+        <section class="week-grid" id="weekGrid">
 
             <div class="day-card">
                 <h3>Monday</h3>
@@ -105,6 +107,59 @@
     <footer>
         <p>&copy; 2026 MealDeal. All rights reserved.</p>
     </footer>
+
+    <script src="api.js"></script>
+    <script>
+        const pageMessage = document.getElementById("pageMessage");
+
+        // Each text box sits under its day heading and uses "Add breakfast..." style placeholders.
+        function plannerInputs() {
+            const inputs = [];
+            document.querySelectorAll(".day-card").forEach(function (card) {
+                const day = card.querySelector("h3").textContent.trim();
+                card.querySelectorAll("input").forEach(function (input) {
+                    const meal = input.placeholder.replace("Add ", "").replace("...", "").toLowerCase();
+                    inputs.push({ day: day, meal: meal, input: input });
+                });
+            });
+            return inputs;
+        }
+
+        async function loadPlan() {
+            try {
+                const plan = (await api("/api/mealplan")).plan;
+                plannerInputs().forEach(function (slot) {
+                    slot.input.value = (plan[slot.day] && plan[slot.day][slot.meal]) || "";
+                });
+            } catch (error) {
+                pageMessage.textContent = error.message;
+            }
+        }
+
+        function enableSaving() {
+            plannerInputs().forEach(function (slot) {
+                slot.input.addEventListener("change", async function () {
+                    try {
+                        await api("/api/mealplan", "PUT", {
+                            day: slot.day,
+                            meal: slot.meal,
+                            text: slot.input.value
+                        });
+                        pageMessage.textContent = "Saved " + slot.day + " " + slot.meal + ".";
+                    } catch (error) {
+                        pageMessage.textContent = error.message;
+                    }
+                });
+            });
+        }
+
+        if (requireLogin(pageMessage)) {
+            loadPlan();
+            enableSaving();
+        } else {
+            document.getElementById("weekGrid").style.display = "none";
+        }
+    </script>
 
 </body>
 </html>

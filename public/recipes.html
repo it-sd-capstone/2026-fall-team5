@@ -28,62 +28,14 @@
             <p>Discover meals, explore ingredients, and find your next favorite recipe.</p>
         </section>
 
-        <section class="recipe-grid">
+        <form class="recipe-search" id="searchForm">
+            <input type="search" id="searchBox" placeholder="Search recipes or ingredients...">
+            <button type="submit">Search</button>
+        </form>
 
-            <div class="recipe-card">
-                <h3>Chicken Alfredo</h3>
-                <p class="recipe-description">Creamy Alfredo pasta with grilled chicken.</p>
-                <p><strong>Ingredients:</strong></p>
-                <ul>
-                    <li>Chicken breast</li>
-                    <li>Fettuccine pasta</li>
-                    <li>Heavy cream</li>
-                    <li>Parmesan cheese</li>
-                    <li>Garlic</li>
-                </ul>
-                <div class="nutrition">
-                    <span>620 Calories</span>
-                    <span>42g Protein</span>
-                    <span>55g Carbs</span>
-                </div>
-            </div>
+        <p id="pageMessage" class="form-message" role="alert"></p>
 
-            <div class="recipe-card">
-                <h3>Grilled Chicken Bowl</h3>
-                <p class="recipe-description">A healthy bowl with chicken, rice, and vegetables.</p>
-                <p><strong>Ingredients:</strong></p>
-                <ul>
-                    <li>Chicken breast</li>
-                    <li>Brown rice</li>
-                    <li>Broccoli</li>
-                    <li>Avocado</li>
-                    <li>Olive oil</li>
-                </ul>
-                <div class="nutrition">
-                    <span>480 Calories</span>
-                    <span>40g Protein</span>
-                    <span>45g Carbs</span>
-                </div>
-            </div>
-
-            <div class="recipe-card">
-                <h3>Breakfast Omelet</h3>
-                <p class="recipe-description">A simple omelet with eggs, cheese, and vegetables.</p>
-                <p><strong>Ingredients:</strong></p>
-                <ul>
-                    <li>3 eggs</li>
-                    <li>Cheddar cheese</li>
-                    <li>Spinach</li>
-                    <li>Bell peppers</li>
-                    <li>Butter</li>
-                </ul>
-                <div class="nutrition">
-                    <span>350 Calories</span>
-                    <span>24g Protein</span>
-                    <span>8g Carbs</span>
-                </div>
-            </div>
-
+        <section class="recipe-grid" id="recipeGrid">
         </section>
 
     </main>
@@ -91,6 +43,67 @@
     <footer>
         <p>&copy; 2026 MealDeal. All rights reserved.</p>
     </footer>
+
+    <script src="api.js"></script>
+    <script>
+        const recipeGrid = document.getElementById("recipeGrid");
+        const pageMessage = document.getElementById("pageMessage");
+
+        function addText(parent, tag, text, className) {
+            const element = document.createElement(tag);
+            element.textContent = text;
+            if (className) element.className = className;
+            parent.appendChild(element);
+            return element;
+        }
+
+        function showRecipes(recipes) {
+            recipeGrid.innerHTML = "";
+            pageMessage.textContent = recipes.length === 0 ? "No recipes found." : "";
+
+            recipes.forEach(function (recipe) {
+                const card = document.createElement("div");
+                card.className = "recipe-card";
+
+                addText(card, "h3", recipe.title);
+                addText(card, "p", recipe.description, "recipe-description");
+                addText(card, "p", "").innerHTML = "<strong>Ingredients:</strong>";
+
+                const list = document.createElement("ul");
+                recipe.ingredients.forEach(function (ingredient) {
+                    addText(list, "li", ingredient);
+                });
+                card.appendChild(list);
+
+                addText(card, "p", recipe.instructions);
+
+                const nutrition = document.createElement("div");
+                nutrition.className = "nutrition";
+                if (recipe.calories !== null) addText(nutrition, "span", recipe.calories + " Calories");
+                if (recipe.protein_g !== null) addText(nutrition, "span", recipe.protein_g + "g Protein");
+                if (recipe.carbs_g !== null) addText(nutrition, "span", recipe.carbs_g + "g Carbs");
+                card.appendChild(nutrition);
+
+                recipeGrid.appendChild(card);
+            });
+        }
+
+        async function loadRecipes(query) {
+            try {
+                const data = await api("/api/recipes?q=" + encodeURIComponent(query));
+                showRecipes(data.recipes);
+            } catch (error) {
+                pageMessage.textContent = error.message;
+            }
+        }
+
+        document.getElementById("searchForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            loadRecipes(document.getElementById("searchBox").value);
+        });
+
+        loadRecipes("");
+    </script>
 
 </body>
 </html>

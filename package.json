@@ -7,7 +7,7 @@
     "start": "node server/server.js",
     "dev": "nodemon server/server.js",
     "db:init": "node server/init-db.js",
-    "test": "node --test test/database.test.js"
+    "test": "node --test test/database.test.js test/api.test.js"
   },
   "license": "ISC",
   "type": "commonjs",

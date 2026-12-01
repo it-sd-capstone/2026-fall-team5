@@ -607,3 +607,41 @@ footer {
 .register-link a {
     color: #ffffff;
 }
+
+/* Messages and recipe search */
+.form-message {
+    color: #ffb4b4;
+    margin: 12px 0;
+    min-height: 1.2em;
+}
+
+.form-message a {
+    color: #ffffff;
+}
+
+.recipe-search {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.recipe-search input {
+    flex: 1;
+    min-width: 220px;
+    padding: 13px;
+    background: #111111;
+    border: 1px solid #444444;
+    border-radius: 5px;
+    color: #ffffff;
+}
+
+.recipe-search button {
+    padding: 13px 25px;
+    background: #ffffff;
+    color: #050505;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
