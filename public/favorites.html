@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MealDeal | My Favorites</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>MEALDEAL</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="meal-planner.html">Meal Planner</a>
+            <a href="recipes.html">Recipes</a>
+            <a href="favorites.html">Favorites</a>
+            <a href="grocery-list.html">Grocery List</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="recipe-page">
+
+        <section class="recipe-heading">
+            <h2>My Favorite Recipes</h2>
+            <p>All your saved recipes in one place.</p>
+        </section>
+
+        <p id="pageMessage" class="form-message" role="alert"></p>
+
+        <section class="recipe-grid" id="favoriteGrid"></section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MealDeal. All rights reserved.</p>
+    </footer>
+
+    <script src="api.js"></script>
+
+    <script>
+        const favoriteGrid = document.getElementById("favoriteGrid");
+        const pageMessage = document.getElementById("pageMessage");
+
+        function addText(parent, tag, text, className) {
+            const element = document.createElement(tag);
+            element.textContent = text || "";
+
+            if (className) {
+                element.className = className;
+            }
+
+            parent.appendChild(element);
+            return element;
+        }
+
+        async function loadFavorites() {
+            if (!getToken()) {
+                pageMessage.textContent = "Please log in to view your favorite recipes.";
+                return;
+            }
+
+            try {
+                pageMessage.textContent = "Loading favorites...";
+
+                const data = await api("/api/favorites");
+
+                favoriteGrid.innerHTML = "";
+
+                if (!data.favorites || data.favorites.length === 0) {
+                    pageMessage.textContent = "You haven't saved any favorite recipes yet.";
+                    return;
+                }
+
+                pageMessage.textContent = "";
+
+                data.favorites.forEach(function (favorite) {
+                    const recipe = favorite.recipe_data;
+
+                    const card = document.createElement("div");
+                    card.className = "recipe-card";
+
+                    if (recipe.image) {
+                        const image = document.createElement("img");
+                        image.src = recipe.image;
+                        image.alt = recipe.title;
+                        image.className = "recipe-image";
+                        image.loading = "lazy";
+
+                        image.onerror = function () {
+                            image.remove();
+                        };
+
+                        card.appendChild(image);
+                    }
+
+                    addText(card, "h3", recipe.title);
+                    addText(card, "p", recipe.description, "recipe-description");
+
+                    const heading = document.createElement("p");
+                    const strong = document.createElement("strong");
+                    strong.textContent = "Ingredients:";
+                    heading.appendChild(strong);
+                    card.appendChild(heading);
+
+                    const list = document.createElement("ul");
+
+                    (recipe.ingredients || []).forEach(function (ingredient) {
+                        addText(list, "li", ingredient);
+                    });
+
+                    card.appendChild(list);
+                    const groceryButton = document.createElement("button");
+groceryButton.className = "favorite-button";
+groceryButton.textContent = "🛒 Add Ingredients to Grocery List";
+
+groceryButton.addEventListener("click", async function () {
+    if (!getToken()) {
+        pageMessage.textContent = "Please log in to add ingredients.";
+        return;
+    }
+
+    try {
+        await api("/api/grocery/recipe", "POST", {
+            ingredients: recipe.ingredients
+        });
+
+        pageMessage.textContent =
+            recipe.title + " ingredients added to your grocery list!";
+
+    } catch (error) {
+        pageMessage.textContent = error.message;
+    }
+});
+
+card.appendChild(groceryButton);
+
+                    addText(card, "p", recipe.instructions);
+
+                    const nutrition = document.createElement("div");
+                    nutrition.className = "nutrition";
+
+                    if (recipe.calories !== null && recipe.calories !== undefined) {
+                        addText(nutrition, "span", recipe.calories + " Calories");
+                    }
+
+                    if (recipe.protein_g !== null && recipe.protein_g !== undefined) {
+                        addText(nutrition, "span", recipe.protein_g + "g Protein");
+                    }
+
+                    if (recipe.carbs_g !== null && recipe.carbs_g !== undefined) {
+                        addText(nutrition, "span", recipe.carbs_g + "g Carbs");
+                    }
+
+                    card.appendChild(nutrition);
+
+                    // Remove recipe from favorites.
+                    const removeButton = document.createElement("button");
+                    removeButton.className = "favorite-button";
+                    removeButton.textContent = "♥ Remove from Favorites";
+
+                    removeButton.addEventListener("click", async function () {
+                        try {
+                            await api(
+                                "/api/favorites/" + encodeURIComponent(favorite.recipe_key),
+                                "DELETE"
+                            );
+
+                            card.remove();
+
+                            if (favoriteGrid.children.length === 0) {
+                                pageMessage.textContent = "You haven't saved any favorite recipes yet.";
+                            }
+
+                        } catch (error) {
+                            pageMessage.textContent = error.message;
+                        }
+                    });
+
+                    card.appendChild(removeButton);
+                    favoriteGrid.appendChild(card);
+                });
+
+            } catch (error) {
+                favoriteGrid.innerHTML = "";
+                pageMessage.textContent = error.message;
+            }
+        }
+
+        loadFavorites();
+    </script>
+
+</body>
+</html>

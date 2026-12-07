@@ -5,7 +5,279 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MealDeal | Weekly Meal Planner</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .meal-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .meal-input-wrapper input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .recipe-suggestions {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #222;
+            border: 1px solid #555;
+            border-radius: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .recipe-suggestions button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            color: white;
+            border: none;
+            border-bottom: 1px solid #444;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .recipe-suggestions button:hover {
+            background: #444;
+        }
+
+        .suggestion-label {
+            display: block;
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .no-suggestions {
+            padding: 12px;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        /* Macro goal section */
+        .macro-goal-section {
+            background: #222;
+            color: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        .macro-goal-section h3,
+        .weekly-macro-section h3 {
+            margin-top: 0;
+        }
+
+        .goal-inputs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .goal-inputs label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 7px;
+            color: #ccc;
+        }
+
+        .goal-inputs input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #333;
+            color: white;
+        }
+
+        .macro-button {
+            background: #b8ff00;
+            color: #111;
+            border: none;
+            border-radius: 6px;
+            padding: 11px 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .macro-button:hover {
+            opacity: 0.85;
+        }
+
+        .weekly-macro-section {
+            background: #222;
+            color: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .weekly-macro-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .weekly-macro-card {
+            background: #333;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .weekly-macro-card strong {
+            display: block;
+            font-size: 22px;
+            margin: 8px 0;
+        }
+
+        .weekly-macro-card span {
+            color: #ccc;
+            font-size: 12px;
+        }
+
+        .progress-track {
+            height: 10px;
+            background: #555;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #b8ff00;
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .daily-macros {
+            margin-top: 20px;
+            padding: 15px;
+            background: #222;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .daily-macros h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .macro-totals {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .macro-total {
+            padding: 10px 5px;
+            background: #333;
+            border-radius: 6px;
+        }
+
+        .macro-total strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .macro-total span {
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .daily-progress {
+            margin-top: 15px;
+        }
+
+        .daily-progress-item {
+            margin-bottom: 12px;
+        }
+
+        .daily-progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .macro-note {
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 0;
+            margin-top: 12px;
+        }
+
+        /* Mark as eaten buttons */
+        .meal-actions {
+            margin: 8px 0 15px;
+        }
+
+        .eaten-button {
+            background: #333;
+            color: white;
+            border: 1px solid #777;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .eaten-button:hover {
+            background: #444;
+        }
+
+        .eaten-button.is-eaten {
+            background: #b8ff00;
+            color: #111;
+            border-color: #b8ff00;
+            font-weight: bold;
+        }
+
+        .eaten-label {
+            display: block;
+            color: #b8ff00;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 700px) {
+            .goal-inputs,
+            .weekly-macro-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .macro-totals {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .goal-inputs,
+            .weekly-macro-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <header>
@@ -18,16 +290,97 @@
             <a href="recipes.html">Recipes</a>
             <a href="grocery-list.html">Grocery List</a>
             <a href="login.html">Login</a>
+            <a href="favorites.html">Favorites</a>
         </nav>
     </header>
 
     <main class="planner">
+
         <section class="planner-heading">
             <h2>Weekly Meal Planner</h2>
             <p>Plan your breakfast, lunch, and dinner for the week.</p>
+            <p>Start typing to see recipe suggestions!</p>
         </section>
 
         <p id="pageMessage" class="form-message" role="alert"></p>
+
+        <!-- Personal macro goals -->
+        <section class="macro-goal-section">
+            <h3>My Daily Macro Goals</h3>
+            <p>Set your daily nutrition goals below.</p>
+
+            <div class="goal-inputs">
+                <div>
+                    <label for="calorieGoal">Calories</label>
+                    <input type="number" id="calorieGoal" min="1" max="10000" value="2000">
+                </div>
+
+                <div>
+                    <label for="proteinGoal">Protein (g)</label>
+                    <input type="number" id="proteinGoal" min="1" max="10000" value="150">
+                </div>
+
+                <div>
+                    <label for="carbGoal">Carbs (g)</label>
+                    <input type="number" id="carbGoal" min="1" max="10000" value="200">
+                </div>
+
+                <div>
+                    <label for="fatGoal">Fat (g)</label>
+                    <input type="number" id="fatGoal" min="1" max="10000" value="65">
+                </div>
+            </div>
+
+            <button type="button" class="macro-button" id="saveGoals">
+                Save My Goals
+            </button>
+        </section>
+
+        <!-- Weekly macro totals -->
+        <section class="weekly-macro-section">
+            <h3>My Weekly Nutrition</h3>
+            <p>Your totals update when you mark a meal as eaten.</p>
+
+            <div class="weekly-macro-grid">
+
+                <div class="weekly-macro-card">
+                    <span>Weekly Calories</span>
+                    <strong id="weeklyCalories">0</strong>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="weeklyCaloriesBar"></div>
+                    </div>
+                    <div class="progress-label" id="weeklyCaloriesLabel">0 / 14000</div>
+                </div>
+
+                <div class="weekly-macro-card">
+                    <span>Weekly Protein</span>
+                    <strong id="weeklyProtein">0g</strong>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="weeklyProteinBar"></div>
+                    </div>
+                    <div class="progress-label" id="weeklyProteinLabel">0 / 1050g</div>
+                </div>
+
+                <div class="weekly-macro-card">
+                    <span>Weekly Carbs</span>
+                    <strong id="weeklyCarbs">0g</strong>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="weeklyCarbsBar"></div>
+                    </div>
+                    <div class="progress-label" id="weeklyCarbsLabel">0 / 1400g</div>
+                </div>
+
+                <div class="weekly-macro-card">
+                    <span>Weekly Fat</span>
+                    <strong id="weeklyFat">0g</strong>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="weeklyFatBar"></div>
+                    </div>
+                    <div class="progress-label" id="weeklyFatLabel">0 / 455g</div>
+                </div>
+
+            </div>
+        </section>
 
         <section class="week-grid" id="weekGrid">
 
@@ -109,56 +462,726 @@
     </footer>
 
     <script src="api.js"></script>
+
     <script>
         const pageMessage = document.getElementById("pageMessage");
 
-        // Each text box sits under its day heading and uses "Add breakfast..." style placeholders.
-        function plannerInputs() {
-            const inputs = [];
-            document.querySelectorAll(".day-card").forEach(function (card) {
-                const day = card.querySelector("h3").textContent.trim();
-                card.querySelectorAll("input").forEach(function (input) {
-                    const meal = input.placeholder.replace("Add ", "").replace("...", "").toLowerCase();
-                    inputs.push({ day: day, meal: meal, input: input });
-                });
+        let availableRecipes = [];
+        let macroGoals = {
+            calories: 2000,
+            protein_g: 150,
+            carbs_g: 200,
+            fat_g: 65
+        };
+
+        // Find all meal planner inputs.
+       function plannerInputs() {
+    const inputs = [];
+
+    document.querySelectorAll(".day-card").forEach(function (card) {
+        const day = card.querySelector("h3").textContent.trim();
+
+        card.querySelectorAll("input").forEach(function (input) {
+            // Reuse the same meal information everywhere.
+            if (!input.mealSlot) {
+                const meal = input.placeholder
+                    .replace("Add ", "")
+                    .replace("...", "")
+                    .toLowerCase();
+
+                input.mealSlot = {
+                    day: day,
+                    meal: meal,
+                    input: input,
+                    eaten: false
+                };
+            }
+
+            inputs.push(input.mealSlot);
+        });
+    });
+
+    return inputs;
+}
+
+        // Load recipes and saved favorites.
+        async function loadSuggestions() {
+            const recipes = [];
+
+            try {
+                const data = await api("/api/recipes");
+
+                if (Array.isArray(data.recipes)) {
+                    recipes.push(...data.recipes);
+                }
+            } catch (error) {
+                console.error("Unable to load recipes:", error);
+            }
+
+            try {
+                const data = await api("/api/favorites");
+
+                if (Array.isArray(data.favorites)) {
+                    data.favorites.forEach(function (favorite) {
+                        if (favorite.recipe_data) {
+                            recipes.push({
+                                ...favorite.recipe_data,
+                                isFavorite: true
+                            });
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error("Unable to load favorites:", error);
+            }
+
+            // Remove duplicate recipes by title.
+            const uniqueRecipes = new Map();
+
+            recipes.forEach(function (recipe) {
+                if (!recipe.title) return;
+
+                const key = recipe.title.trim().toLowerCase();
+
+                if (!uniqueRecipes.has(key)) {
+                    uniqueRecipes.set(key, recipe);
+                } else if (recipe.isFavorite) {
+                    uniqueRecipes.set(key, recipe);
+                }
             });
-            return inputs;
+
+            availableRecipes = Array.from(uniqueRecipes.values());
         }
 
+        // Find a recipe that matches the meal planner entry.
+        function findRecipe(mealName) {
+            const searchName = mealName.trim().toLowerCase();
+
+            if (!searchName) return null;
+
+            return availableRecipes.find(function (recipe) {
+                return recipe.title.trim().toLowerCase() === searchName;
+            }) || null;
+        }
+
+        // Get the nutrition totals for a day.
+        function getDailyTotals(card) {
+            const totals = {
+                calories: 0,
+                protein: 0,
+                carbs: 0,
+                fat: 0,
+                matchedRecipes: 0,
+                fatComplete: true
+            };
+
+            card.querySelectorAll("input").forEach(function (input) {
+                const slot = input.mealSlot;
+
+                // Only count meals marked as eaten.
+                if (!slot || !slot.eaten) return;
+
+                const recipe = findRecipe(input.value);
+
+                if (!recipe) return;
+
+                totals.calories += Number(recipe.calories) || 0;
+                totals.protein += Number(recipe.protein_g) || 0;
+                totals.carbs += Number(recipe.carbs_g) || 0;
+                totals.matchedRecipes++;
+
+                if (recipe.fat_g === null || recipe.fat_g === undefined ||
+                    recipe.fat_g === "") {
+                    totals.fatComplete = false;
+                } else {
+                    totals.fat += Number(recipe.fat_g) || 0;
+                }
+            });
+
+            return totals;
+        }
+
+        // Update a progress bar.
+        function setProgress(barId, labelId, current, goal, unit) {
+            const bar = document.getElementById(barId);
+            const label = document.getElementById(labelId);
+
+            const percentage = goal > 0
+                ? Math.round((current / goal) * 100)
+                : 0;
+
+            bar.style.width = Math.min(percentage, 100) + "%";
+
+            label.textContent =
+                Math.round(current) + " / " + goal + unit +
+                " (" + percentage + "%)";
+        }
+
+        // Add macro summaries and progress bars to each day.
+        function createDailyMacroSections() {
+            document.querySelectorAll(".day-card").forEach(function (card) {
+                const summary = document.createElement("div");
+                summary.className = "daily-macros";
+
+                summary.innerHTML = `
+                    <h4>Daily Nutrition</h4>
+
+                    <div class="macro-totals">
+                        <div class="macro-total">
+                            <strong class="daily-calories">0</strong>
+                            <span>Calories</span>
+                        </div>
+
+                        <div class="macro-total">
+                            <strong class="daily-protein">0g</strong>
+                            <span>Protein</span>
+                        </div>
+
+                        <div class="macro-total">
+                            <strong class="daily-carbs">0g</strong>
+                            <span>Carbs</span>
+                        </div>
+
+                        <div class="macro-total">
+                            <strong class="daily-fat">0g</strong>
+                            <span>Fat</span>
+                        </div>
+                    </div>
+
+                    <div class="daily-progress">
+
+                        <div class="daily-progress-item">
+                            <div class="daily-progress-heading">
+                                <span>Calories</span>
+                                <span class="calorie-progress-label"></span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill calorie-progress"></div>
+                            </div>
+                        </div>
+
+                        <div class="daily-progress-item">
+                            <div class="daily-progress-heading">
+                                <span>Protein</span>
+                                <span class="protein-progress-label"></span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill protein-progress"></div>
+                            </div>
+                        </div>
+
+                        <div class="daily-progress-item">
+                            <div class="daily-progress-heading">
+                                <span>Carbs</span>
+                                <span class="carb-progress-label"></span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill carb-progress"></div>
+                            </div>
+                        </div>
+
+                        <div class="daily-progress-item">
+                            <div class="daily-progress-heading">
+                                <span>Fat</span>
+                                <span class="fat-progress-label"></span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fat-progress"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <p class="macro-note">
+                        Only meals marked as eaten count toward your totals.
+                    </p>
+                `;
+
+                card.appendChild(summary);
+            });
+        }
+
+        // Add Mark as Eaten buttons to each meal.
+        function createMealButtons() {
+            plannerInputs().forEach(function (slot) {
+                const actions = document.createElement("div");
+                actions.className = "meal-actions";
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "eaten-button";
+                button.textContent = "Mark as Eaten";
+
+                const label = document.createElement("span");
+                label.className = "eaten-label";
+                label.textContent = "";
+
+                actions.appendChild(button);
+                actions.appendChild(label);
+
+                slot.input.parentNode.insertBefore(
+                    actions,
+                    slot.input.nextSibling
+                );
+
+                slot.button = button;
+                slot.label = label;
+
+                button.addEventListener("click", async function () {
+                    if (!slot.input.value.trim()) {
+                        pageMessage.textContent =
+                            "Add a meal before marking it as eaten.";
+                        return;
+                    }
+
+                    if (!findRecipe(slot.input.value)) {
+                        pageMessage.textContent =
+                            "Choose a matching recipe from the suggestions to track its macros.";
+                        return;
+                    }
+
+                    const newEatenStatus = !slot.eaten;
+
+                    try {
+                        await api("/api/mealplan", "PUT", {
+                            day: slot.day,
+                            meal: slot.meal,
+                            text: slot.input.value,
+                            eaten: newEatenStatus
+                        });
+
+                        slot.eaten = newEatenStatus;
+                        updateMealButton(slot);
+
+                        pageMessage.textContent = newEatenStatus
+                            ? slot.meal + " marked as eaten!"
+                            : slot.meal + " marked as not eaten.";
+
+                        updateDailyMacros();
+
+                    } catch (error) {
+                        pageMessage.textContent = error.message;
+                    }
+                });
+
+                updateMealButton(slot);
+            });
+        }
+
+        // Update the appearance of an eaten button.
+        function updateMealButton(slot) {
+            if (slot.eaten) {
+                slot.button.textContent = "Undo Eaten";
+                slot.button.classList.add("is-eaten");
+                slot.label.textContent = "✓ Meal eaten";
+            } else {
+                slot.button.textContent = "Mark as Eaten";
+                slot.button.classList.remove("is-eaten");
+                slot.label.textContent = "";
+            }
+        }
+
+        // Update daily and weekly nutrition totals.
+        function updateDailyMacros() {
+            const weekly = {
+                calories: 0,
+                protein: 0,
+                carbs: 0,
+                fat: 0,
+                fatComplete: true
+            };
+
+            document.querySelectorAll(".day-card").forEach(function (card) {
+                const totals = getDailyTotals(card);
+
+                weekly.calories += totals.calories;
+                weekly.protein += totals.protein;
+                weekly.carbs += totals.carbs;
+                weekly.fat += totals.fat;
+
+                if (!totals.fatComplete) {
+                    weekly.fatComplete = false;
+                }
+
+                card.querySelector(".daily-calories").textContent =
+                    Math.round(totals.calories);
+
+                card.querySelector(".daily-protein").textContent =
+                    Math.round(totals.protein) + "g";
+
+                card.querySelector(".daily-carbs").textContent =
+                    Math.round(totals.carbs) + "g";
+
+                card.querySelector(".daily-fat").textContent =
+                    totals.fatComplete
+                        ? Math.round(totals.fat) + "g"
+                        : "—";
+
+                const calorieBar = card.querySelector(".calorie-progress");
+                const proteinBar = card.querySelector(".protein-progress");
+                const carbBar = card.querySelector(".carb-progress");
+                const fatBar = card.querySelector(".fat-progress");
+
+                function updateDailyBar(bar, label, current, goal, unit) {
+                    const percentage = goal > 0
+                        ? Math.round((current / goal) * 100)
+                        : 0;
+
+                    bar.style.width = Math.min(percentage, 100) + "%";
+
+                    label.textContent =
+                        Math.round(current) + " / " + goal + unit +
+                        " (" + percentage + "%)";
+                }
+
+                updateDailyBar(
+                    calorieBar,
+                    card.querySelector(".calorie-progress-label"),
+                    totals.calories,
+                    macroGoals.calories,
+                    ""
+                );
+
+                updateDailyBar(
+                    proteinBar,
+                    card.querySelector(".protein-progress-label"),
+                    totals.protein,
+                    macroGoals.protein_g,
+                    "g"
+                );
+
+                updateDailyBar(
+                    carbBar,
+                    card.querySelector(".carb-progress-label"),
+                    totals.carbs,
+                    macroGoals.carbs_g,
+                    "g"
+                );
+
+                if (totals.fatComplete) {
+                    updateDailyBar(
+                        fatBar,
+                        card.querySelector(".fat-progress-label"),
+                        totals.fat,
+                        macroGoals.fat_g,
+                        "g"
+                    );
+                } else {
+                    fatBar.style.width = "0%";
+                    card.querySelector(".fat-progress-label").textContent =
+                        "Fat information unavailable";
+                }
+
+                const note = card.querySelector(".macro-note");
+
+                if (totals.matchedRecipes === 0) {
+                    note.textContent =
+                        "Mark an added recipe as eaten to start tracking your nutrition.";
+                } else {
+                    note.textContent =
+                        totals.matchedRecipes +
+                        " eaten recipe(s) included in today's totals.";
+                }
+            });
+
+            // Weekly totals.
+            document.getElementById("weeklyCalories").textContent =
+                Math.round(weekly.calories);
+
+            document.getElementById("weeklyProtein").textContent =
+                Math.round(weekly.protein) + "g";
+
+            document.getElementById("weeklyCarbs").textContent =
+                Math.round(weekly.carbs) + "g";
+
+            document.getElementById("weeklyFat").textContent =
+                weekly.fatComplete
+                    ? Math.round(weekly.fat) + "g"
+                    : "—";
+
+            // Weekly goals are the daily goals multiplied by seven.
+            const weeklyCaloriesGoal = macroGoals.calories * 7;
+            const weeklyProteinGoal = macroGoals.protein_g * 7;
+            const weeklyCarbsGoal = macroGoals.carbs_g * 7;
+            const weeklyFatGoal = macroGoals.fat_g * 7;
+
+            setProgress(
+                "weeklyCaloriesBar",
+                "weeklyCaloriesLabel",
+                weekly.calories,
+                weeklyCaloriesGoal,
+                ""
+            );
+
+            setProgress(
+                "weeklyProteinBar",
+                "weeklyProteinLabel",
+                weekly.protein,
+                weeklyProteinGoal,
+                "g"
+            );
+
+            setProgress(
+                "weeklyCarbsBar",
+                "weeklyCarbsLabel",
+                weekly.carbs,
+                weeklyCarbsGoal,
+                "g"
+            );
+
+            if (weekly.fatComplete) {
+                setProgress(
+                    "weeklyFatBar",
+                    "weeklyFatLabel",
+                    weekly.fat,
+                    weeklyFatGoal,
+                    "g"
+                );
+            } else {
+                document.getElementById("weeklyFatBar").style.width = "0%";
+                document.getElementById("weeklyFatLabel").textContent =
+                    "Fat information unavailable";
+            }
+        }
+
+        // Load the saved meal plan and macro goals.
         async function loadPlan() {
             try {
-                const plan = (await api("/api/mealplan")).plan;
+                const data = await api("/api/mealplan");
+                const plan = data.plan || {};
+
+                if (data.goals) {
+                    macroGoals = {
+                        calories: Number(data.goals.calories) || 2000,
+                        protein_g: Number(data.goals.protein_g) || 150,
+                        carbs_g: Number(data.goals.carbs_g) || 200,
+                        fat_g: Number(data.goals.fat_g) || 65
+                    };
+                }
+
+                document.getElementById("calorieGoal").value =
+                    macroGoals.calories;
+
+                document.getElementById("proteinGoal").value =
+                    macroGoals.protein_g;
+
+                document.getElementById("carbGoal").value =
+                    macroGoals.carbs_g;
+
+                document.getElementById("fatGoal").value =
+                    macroGoals.fat_g;
+
                 plannerInputs().forEach(function (slot) {
-                    slot.input.value = (plan[slot.day] && plan[slot.day][slot.meal]) || "";
+                    const savedMeal =
+                        plan[slot.day] && plan[slot.day][slot.meal];
+
+                    if (savedMeal && typeof savedMeal === "object") {
+                        slot.input.value = savedMeal.text || "";
+                        slot.eaten = savedMeal.eaten === true;
+                    } else {
+                        // Supports older saved meal plans.
+                        slot.input.value = savedMeal || "";
+                        slot.eaten = false;
+                    }
+
+                    slot.input.mealSlot = slot;
                 });
+
             } catch (error) {
                 pageMessage.textContent = error.message;
             }
         }
 
+        // Save changes to the meal planner.
         function enableSaving() {
             plannerInputs().forEach(function (slot) {
                 slot.input.addEventListener("change", async function () {
+                    const oldEatenStatus = slot.eaten;
+
+                    // Changing a meal resets its eaten status.
+                    slot.eaten = false;
+
                     try {
                         await api("/api/mealplan", "PUT", {
                             day: slot.day,
                             meal: slot.meal,
-                            text: slot.input.value
+                            text: slot.input.value,
+                            eaten: false
                         });
-                        pageMessage.textContent = "Saved " + slot.day + " " + slot.meal + ".";
+
+                        updateMealButton(slot);
+
+                        pageMessage.textContent =
+                            "Saved " + slot.day + " " + slot.meal + ".";
+
+                        updateDailyMacros();
+
                     } catch (error) {
+                        slot.eaten = oldEatenStatus;
+                        slot.input.value = slot.input.value;
+                        updateMealButton(slot);
                         pageMessage.textContent = error.message;
                     }
                 });
             });
         }
 
-        if (requireLogin(pageMessage)) {
-            loadPlan();
+        // Save personal macro goals.
+        async function saveMacroGoals() {
+            const goals = {
+                calories: Number(document.getElementById("calorieGoal").value),
+                protein_g: Number(document.getElementById("proteinGoal").value),
+                carbs_g: Number(document.getElementById("carbGoal").value),
+                fat_g: Number(document.getElementById("fatGoal").value)
+            };
+
+            if (Object.values(goals).some(function (value) {
+                return !Number.isInteger(value) || value < 1 || value > 10000;
+            })) {
+                pageMessage.textContent =
+                    "Please enter valid goals between 1 and 10,000.";
+                return;
+            }
+
+            try {
+                await api("/api/mealplan/goals", "PUT", goals);
+
+                macroGoals = goals;
+                updateDailyMacros();
+
+                pageMessage.textContent = "Your macro goals have been saved!";
+
+            } catch (error) {
+                pageMessage.textContent = error.message;
+            }
+        }
+
+        // Create recipe suggestions for each meal input.
+        function enableSuggestions() {
+            plannerInputs().forEach(function (slot) {
+                const wrapper = document.createElement("div");
+                wrapper.className = "meal-input-wrapper";
+
+                slot.input.parentNode.insertBefore(wrapper, slot.input);
+                wrapper.appendChild(slot.input);
+
+                const suggestionBox = document.createElement("div");
+                suggestionBox.className = "recipe-suggestions";
+
+                wrapper.appendChild(suggestionBox);
+
+                function hideSuggestions() {
+                    suggestionBox.style.display = "none";
+                }
+
+                function showSuggestions() {
+                    const search = slot.input.value.trim().toLowerCase();
+
+                    suggestionBox.innerHTML = "";
+
+                    if (!search) {
+                        hideSuggestions();
+                        return;
+                    }
+
+                    const matches = availableRecipes.filter(function (recipe) {
+                        const title = (recipe.title || "").toLowerCase();
+
+                        const ingredients = Array.isArray(recipe.ingredients)
+                            ? recipe.ingredients.join(" ").toLowerCase()
+                            : String(recipe.ingredients || "").toLowerCase();
+
+                        return title.includes(search) ||
+                            ingredients.includes(search);
+                    }).slice(0, 8);
+
+                    if (matches.length === 0) {
+                        const message = document.createElement("div");
+                        message.className = "no-suggestions";
+                        message.textContent = "No matching recipes found.";
+                        suggestionBox.appendChild(message);
+                    } else {
+                        matches.forEach(function (recipe) {
+                            const button = document.createElement("button");
+                            button.type = "button";
+                            button.textContent = recipe.title;
+
+                            if (recipe.isFavorite) {
+                                const label = document.createElement("span");
+                                label.className = "suggestion-label";
+                                label.textContent = "♥ Saved Favorite";
+                                button.appendChild(label);
+                            }
+
+                            button.addEventListener("click", function () {
+                                slot.input.value = recipe.title;
+                                hideSuggestions();
+
+                                slot.input.dispatchEvent(
+                                    new Event("change", { bubbles: true })
+                                );
+
+                                updateDailyMacros();
+                            });
+
+                            suggestionBox.appendChild(button);
+                        });
+                    }
+
+                    suggestionBox.style.display = "block";
+                }
+
+                slot.input.addEventListener("input", function () {
+                    showSuggestions();
+                    updateDailyMacros();
+                });
+
+                slot.input.addEventListener("focus", function () {
+                    if (slot.input.value.trim()) {
+                        showSuggestions();
+                    }
+                });
+
+                slot.input.addEventListener("blur", function () {
+                    setTimeout(hideSuggestions, 150);
+                });
+
+                document.addEventListener("click", function (event) {
+                    if (!wrapper.contains(event.target)) {
+                        hideSuggestions();
+                    }
+                });
+            });
+        }
+
+        // Start the meal planner.
+        async function startPlanner() {
+            await loadSuggestions();
+            await loadPlan();
+
+            plannerInputs().forEach(function (slot) {
+                slot.input.mealSlot = slot;
+            });
+
+            createDailyMacroSections();
+            enableSuggestions();
+            createMealButtons();
             enableSaving();
+
+            document.getElementById("saveGoals").addEventListener(
+                "click",
+                saveMacroGoals
+            );
+
+            updateDailyMacros();
+        }
+
+        if (requireLogin(pageMessage)) {
+            startPlanner();
         } else {
             document.getElementById("weekGrid").style.display = "none";
         }
+
     </script>
 
 </body>

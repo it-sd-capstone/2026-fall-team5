@@ -30,6 +30,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/mealplan', require('./routes/mealplan'));
 app.use('/api/grocery', require('./routes/grocery'));
 app.use('/api/recipes', require('./routes/recipes'));
+app.use('/api/favorites', require('./routes/favorites'));
 
 // Unknown API paths and server errors return JSON instead of an HTML page.
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));

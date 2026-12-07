@@ -18,6 +18,7 @@
             <a href="recipes.html">Recipes</a>
             <a href="grocery-list.html">Grocery List</a>
             <a href="login.html">Login</a>
+            <a href="favorites.html">Favorites</a>
         </nav>
     </header>
 
@@ -28,14 +29,109 @@
             <p>Discover meals, explore ingredients, and find your next favorite recipe.</p>
         </section>
 
+        <!-- Search recipes -->
         <form class="recipe-search" id="searchForm">
-            <input type="search" id="searchBox" placeholder="Search recipes or ingredients...">
+            <input
+                type="search"
+                id="searchBox"
+                placeholder="Search recipes or ingredients..."
+            >
             <button type="submit">Search</button>
         </form>
 
         <p id="pageMessage" class="form-message" role="alert"></p>
 
-        <section class="recipe-grid" id="recipeGrid">
+        <!-- Add your own recipe -->
+        <section class="add-recipe-section">
+            <h2>Share Your Own Recipe</h2>
+            <p>Create and save your own meals to the MealDeal Recipe Library.</p>
+
+            <form id="addRecipeForm">
+
+                <label for="recipeTitle">Recipe Name</label>
+                <input
+                    type="text"
+                    id="recipeTitle"
+                    placeholder="Example: Homemade Chicken Alfredo"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="recipeDescription">Description</label>
+                <textarea
+                    id="recipeDescription"
+                    placeholder="Write a short description of your recipe..."
+                    maxlength="500"
+                ></textarea>
+
+                <label for="recipeIngredients">Ingredients</label>
+                <textarea
+                    id="recipeIngredients"
+                    placeholder="Enter each ingredient on a separate line..."
+                    required
+                ></textarea>
+
+                <label for="recipeInstructions">Cooking Instructions</label>
+                <textarea
+                    id="recipeInstructions"
+                    placeholder="Explain how to prepare your recipe..."
+                    maxlength="5000"
+                    required
+                ></textarea>
+
+                <h3>Nutrition Information</h3>
+                <p>Enter the nutrition information per serving, if available.</p>
+
+                <div class="recipe-nutrition-inputs">
+
+                    <div>
+                        <label for="recipeCalories">Calories</label>
+                        <input
+                            type="number"
+                            id="recipeCalories"
+                            placeholder="Example: 450"
+                            min="0"
+                            max="100000"
+                            step="1"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="recipeProtein">Protein (g)</label>
+                        <input
+                            type="number"
+                            id="recipeProtein"
+                            placeholder="Example: 35"
+                            min="0"
+                            max="100000"
+                            step="1"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="recipeCarbs">Carbs (g)</label>
+                        <input
+                            type="number"
+                            id="recipeCarbs"
+                            placeholder="Example: 40"
+                            min="0"
+                            max="100000"
+                            step="1"
+                        >
+                    </div>
+
+                </div>
+
+                <button type="submit" id="saveRecipeButton">
+                    Save My Recipe
+                </button>
+
+            </form>
+        </section>
+
+        <section class="recipe-library-section">
+            <h2>Explore Recipes</h2>
+            <section class="recipe-grid" id="recipeGrid"></section>
         </section>
 
     </main>
@@ -45,64 +141,306 @@
     </footer>
 
     <script src="api.js"></script>
+
     <script>
         const recipeGrid = document.getElementById("recipeGrid");
         const pageMessage = document.getElementById("pageMessage");
+        const addRecipeForm = document.getElementById("addRecipeForm");
+        const saveRecipeButton = document.getElementById("saveRecipeButton");
+
+        let favoriteIds = new Set();
 
         function addText(parent, tag, text, className) {
             const element = document.createElement(tag);
-            element.textContent = text;
-            if (className) element.className = className;
+            element.textContent = text || "";
+
+            if (className) {
+                element.className = className;
+            }
+
             parent.appendChild(element);
             return element;
         }
 
+        // Load the logged-in user's saved favorites.
+        async function loadFavorites() {
+            if (!getToken()) return;
+
+            try {
+                const data = await api("/api/favorites");
+
+                favoriteIds = new Set(
+                    data.favorites.map(favorite => String(favorite.recipe_key))
+                );
+
+            } catch (error) {
+                console.error("Unable to load favorites:", error);
+            }
+        }
+
+        // Display all recipes.
         function showRecipes(recipes) {
             recipeGrid.innerHTML = "";
-            pageMessage.textContent = recipes.length === 0 ? "No recipes found." : "";
+
+            if (recipes.length === 0) {
+                pageMessage.textContent = "No recipes found.";
+                return;
+            }
 
             recipes.forEach(function (recipe) {
                 const card = document.createElement("div");
                 card.className = "recipe-card";
 
+                if (recipe.image) {
+                    const image = document.createElement("img");
+                    image.src = recipe.image;
+                    image.alt = recipe.title;
+                    image.className = "recipe-image";
+                    image.loading = "lazy";
+
+                    image.onerror = function () {
+                        image.remove();
+                    };
+
+                    card.appendChild(image);
+                }
+
                 addText(card, "h3", recipe.title);
+
+                // Favorites button.
+                const favoriteButton = document.createElement("button");
+                favoriteButton.type = "button";
+                favoriteButton.className = "favorite-button";
+
+                function updateFavoriteButton() {
+                    const saved = favoriteIds.has(String(recipe.id));
+
+                    favoriteButton.textContent = saved
+                        ? "♥ Saved to Favorites"
+                        : "♡ Save to Favorites";
+                }
+
+                updateFavoriteButton();
+
+                favoriteButton.addEventListener("click", async function () {
+                    if (!getToken()) {
+                        pageMessage.textContent =
+                            "Please log in to save your favorite recipes.";
+                        return;
+                    }
+
+                    try {
+                        if (favoriteIds.has(String(recipe.id))) {
+                            await api(
+                                "/api/favorites/" + encodeURIComponent(recipe.id),
+                                "DELETE"
+                            );
+
+                            favoriteIds.delete(String(recipe.id));
+
+                        } else {
+                            await api("/api/favorites", "POST", {
+                                recipe: recipe
+                            });
+
+                            favoriteIds.add(String(recipe.id));
+                        }
+
+                        updateFavoriteButton();
+                        pageMessage.textContent = "Favorites updated!";
+
+                    } catch (error) {
+                        pageMessage.textContent = error.message;
+                    }
+                });
+
+                card.appendChild(favoriteButton);
+
+                // Description.
                 addText(card, "p", recipe.description, "recipe-description");
-                addText(card, "p", "").innerHTML = "<strong>Ingredients:</strong>";
+
+                // Ingredients.
+                const ingredientsHeading = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = "Ingredients:";
+                ingredientsHeading.appendChild(strong);
+                card.appendChild(ingredientsHeading);
 
                 const list = document.createElement("ul");
-                recipe.ingredients.forEach(function (ingredient) {
+
+                (recipe.ingredients || []).forEach(function (ingredient) {
                     addText(list, "li", ingredient);
                 });
+
                 card.appendChild(list);
 
+                // Grocery list button.
+                const groceryButton = document.createElement("button");
+                groceryButton.type = "button";
+                groceryButton.className = "favorite-button";
+                groceryButton.textContent =
+                    "🛒 Add Ingredients to Grocery List";
+
+                groceryButton.addEventListener("click", async function () {
+                    if (!getToken()) {
+                        pageMessage.textContent =
+                            "Please log in to add ingredients.";
+                        return;
+                    }
+
+                    if (!Array.isArray(recipe.ingredients) ||
+                        recipe.ingredients.length === 0) {
+                        pageMessage.textContent =
+                            "This recipe does not have any ingredients.";
+                        return;
+                    }
+
+                    groceryButton.disabled = true;
+                    groceryButton.textContent = "Adding ingredients...";
+
+                    try {
+                        const result = await api("/api/grocery/recipe", "POST", {
+                            ingredients: recipe.ingredients
+                        });
+
+                        pageMessage.textContent =
+                            result.message || "Ingredients added successfully!";
+
+                    } catch (error) {
+                        pageMessage.textContent =
+                            "Could not add ingredients: " + error.message;
+
+                    } finally {
+                        groceryButton.disabled = false;
+                        groceryButton.textContent =
+                            "🛒 Add Ingredients to Grocery List";
+                    }
+                });
+
+                card.appendChild(groceryButton);
+
+                // Instructions.
                 addText(card, "p", recipe.instructions);
 
+                // Nutrition information.
                 const nutrition = document.createElement("div");
                 nutrition.className = "nutrition";
-                if (recipe.calories !== null) addText(nutrition, "span", recipe.calories + " Calories");
-                if (recipe.protein_g !== null) addText(nutrition, "span", recipe.protein_g + "g Protein");
-                if (recipe.carbs_g !== null) addText(nutrition, "span", recipe.carbs_g + "g Carbs");
-                card.appendChild(nutrition);
 
+                if (recipe.calories !== null && recipe.calories !== undefined) {
+                    addText(nutrition, "span", recipe.calories + " Calories");
+                }
+
+                if (recipe.protein_g !== null && recipe.protein_g !== undefined) {
+                    addText(nutrition, "span", recipe.protein_g + "g Protein");
+                }
+
+                if (recipe.carbs_g !== null && recipe.carbs_g !== undefined) {
+                    addText(nutrition, "span", recipe.carbs_g + "g Carbs");
+                }
+
+                card.appendChild(nutrition);
                 recipeGrid.appendChild(card);
             });
         }
 
+        // Load recipes from the server.
         async function loadRecipes(query) {
             try {
-                const data = await api("/api/recipes?q=" + encodeURIComponent(query));
+                const data = await api(
+                    "/api/recipes?q=" + encodeURIComponent(query)
+                );
+
+                if (!data || !Array.isArray(data.recipes)) {
+                    throw new Error("Unable to load recipes.");
+                }
+
                 showRecipes(data.recipes);
+
+                if (data.onlineSearchUnavailable) {
+                    pageMessage.textContent =
+                        data.recipes.length > 0
+                            ? "Showing saved recipes. Online recipe search is temporarily unavailable."
+                            : "Online recipe search is temporarily unavailable. Try searching your saved recipes.";
+                }
+
             } catch (error) {
+                recipeGrid.innerHTML = "";
                 pageMessage.textContent = error.message;
             }
         }
 
+        // Search recipes.
         document.getElementById("searchForm").addEventListener("submit", function (event) {
             event.preventDefault();
+
             loadRecipes(document.getElementById("searchBox").value);
         });
 
+        // Save a new recipe.
+        addRecipeForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (!getToken()) {
+                pageMessage.textContent =
+                    "Please log in before saving your own recipes.";
+                return;
+            }
+
+            const ingredients = document.getElementById("recipeIngredients")
+                .value
+                .split("\n")
+                .map(item => item.trim())
+                .filter(item => item.length > 0);
+
+            if (ingredients.length === 0) {
+                pageMessage.textContent =
+                    "Please enter at least one ingredient.";
+                return;
+            }
+
+            const recipe = {
+                title: document.getElementById("recipeTitle").value.trim(),
+                description: document.getElementById("recipeDescription").value.trim(),
+                ingredients: ingredients,
+                instructions: document.getElementById("recipeInstructions").value.trim(),
+                calories: document.getElementById("recipeCalories").value,
+                protein_g: document.getElementById("recipeProtein").value,
+                carbs_g: document.getElementById("recipeCarbs").value
+            };
+
+            saveRecipeButton.disabled = true;
+            saveRecipeButton.textContent = "Saving Recipe...";
+
+            try {
+                const result = await api("/api/recipes", "POST", recipe);
+
+                pageMessage.textContent =
+                    result.message || "Your recipe was saved!";
+
+                addRecipeForm.reset();
+
+                document.getElementById("searchBox").value = "";
+
+                await loadRecipes("");
+
+            } catch (error) {
+                pageMessage.textContent =
+                    "Could not save recipe: " + error.message;
+
+            } finally {
+                saveRecipeButton.disabled = false;
+                saveRecipeButton.textContent = "Save My Recipe";
+            }
+        });
+
+        // Load recipes and favorites independently.
         loadRecipes("");
+        loadFavorites().then(function () {
+    // Refresh the favorite buttons after favorites load.
+        loadRecipes("");
+    });
+
     </script>
 
 </body>
