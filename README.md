@@ -15,7 +15,7 @@ MealDeal is a website for planning meals, tracking nutrition facts, creating rec
 1. Clone the repository and open the folder in Visual Studio Code:
 
    ```
-   git clone https://github.com/<organization>/2026-fall-team5.git
+   git clone https://github.com/it-sd-capstone/2026-fall-team5.git
    cd 2026-fall-team5
    code .
    ```
@@ -59,17 +59,17 @@ MealDeal is a website for planning meals, tracking nutrition facts, creating rec
 
 ### Automated tests
 
-The automated tests confirm that Node.js can connect to PostgreSQL and that the server's database features work: creating an account, logging in and out, saving and loading a weekly meal plan, managing a grocery list, searching recipes, and keeping each user's data private. PostgreSQL must be running and `.env` must be configured first. The tests create their own temporary accounts and remove them when they finish.
+The automated tests confirm that Node.js can connect to PostgreSQL and that the server's database features work: creating an account, logging in and out, saving and loading a weekly meal plan, managing a grocery list (including rejecting negative and non-numeric quantities), searching recipes, handling a database that cannot be reached, and keeping each user's data private. PostgreSQL must be running and `.env` must be configured first. The tests create their own temporary accounts and remove them when they finish.
 
 ```
 npm test
 ```
 
-Expected result: 17 passing tests and zero failures.
+Expected result: 26 passing tests and zero failures.
 
 ### Manual tests
 
-Start the server with `npm start`, make sure the tables are created with `npm run db:init`, then open http://localhost:3000.
+Start the server with `npm start` (it creates or upgrades the tables on startup; `npm run db:init` does the same by hand), then open http://localhost:3000.
 
 | # | Steps | Expected result |
 |---|-------|-----------------|
@@ -78,9 +78,11 @@ Start the server with `npm start`, make sure the tables are created with `npm ru
 | 3 | On the Recipes page, search for `broccoli` | Only Grilled Chicken Bowl is shown |
 | 4 | On the Recipes page, search for `zzzz` | The message "No recipes found." appears |
 | 5 | Open the Grocery List or Meal Planner page without logging in | A message asks you to log in or create an account |
-| 6 | Create an account on the Register page | The dashboard opens and the menu shows "Log out" |
-| 7 | On the Grocery List page, add "Milk" with quantity "1 gal", check it, then refresh the page | The item is still listed and still checked |
-| 8 | On the Grocery List page, click Delete on an item | The item disappears and stays gone after a refresh |
+| 6 | Open http://localhost:3000 | The Login page opens (there is no landing page), and logging in sends you to the Dashboard |
+| 6b | Create an account on the Register page (required fields are marked with *) | The dashboard opens and the menu shows "Log out" |
+| 7 | On the Grocery List page, add "Milk" with quantity `1` and unit `gal`, check it, then refresh the page | "Milk - 1 gal" is still listed and still checked |
+| 8 | On the Grocery List page, try quantity `-3`, `0`, and leave it empty | Each is rejected with a clear message ("Quantity cannot be negative.", "Quantity must be greater than zero.", "Please enter a quantity.") and nothing is added |
+| 8b | On the Grocery List page, click Delete on an item | The item disappears and stays gone after a refresh |
 | 9 | On the Meal Planner page, type "Chicken Alfredo" under Monday lunch and click outside the box | "Saved Monday lunch." appears, and the text is still there after a refresh |
 | 10 | Click Log out, then log in with a wrong password | "Incorrect email or password." appears |
 | 11 | Log in with the correct password | The dashboard opens and your saved grocery list and meal plan are back |
@@ -109,3 +111,5 @@ When deploying to [Render](https://render.com/), create a PostgreSQL database an
 - Build command: `npm install`
 - Start command: `npm start`
 - Environment variable `DATABASE_URL`: the PostgreSQL connection URL that Render provides
+
+The server creates and upgrades its own tables every time it starts, so a redeploy is enough to bring the hosted database up to date. If the database cannot be reached, the site answers "MealDeal cannot reach its database right now" (HTTP 503) instead of crashing, and it recovers by itself when the database comes back. Render's free PostgreSQL databases expire after 30 days, so if `/api/health` keeps reporting `unreachable`, check that the database still exists in the Render dashboard and that `DATABASE_URL` matches it.

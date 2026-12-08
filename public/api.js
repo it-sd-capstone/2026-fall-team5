@@ -21,16 +21,25 @@ async function api(path, method, body) {
     const token = getToken();
     if (token) headers.Authorization = "Bearer " + token;
 
-    const response = await fetch(path, {
-        method: method || "GET",
-        headers: headers,
-        body: body ? JSON.stringify(body) : undefined
-    });
+    let response;
+    try {
+        response = await fetch(path, {
+            method: method || "GET",
+            headers: headers,
+            body: body ? JSON.stringify(body) : undefined
+        });
+    } catch (e) {
+        throw new Error("Cannot reach the MealDeal server. Check your connection and try again.");
+    }
     const data = await response.json().catch(function () { return {}; });
 
     if (!response.ok) {
         if (response.status === 401 && token) clearSession();
-        const error = new Error(data.error || "Something went wrong.");
+        // A hosting error page (not our JSON) means the server or database is down.
+        const fallback = response.status >= 500
+            ? "MealDeal is having trouble right now. Please try again in a minute."
+            : "Something went wrong.";
+        const error = new Error(data.error || fallback);
         error.status = response.status;
         throw error;
     }
@@ -55,6 +64,6 @@ document.addEventListener("DOMContentLoaded", function () {
         event.preventDefault();
         try { await api("/api/auth/logout", "POST"); } catch (e) { /* already logged out */ }
         clearSession();
-        window.location.href = "index.html";
+        window.location.href = "login.html";
     });
 });

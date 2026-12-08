@@ -56,6 +56,7 @@ router.get('/', async (req, res) => {
         res.json({ plan, goals });
 
     } catch (error) {
+        if (pool.isConnectionError(error)) throw error;
         console.error(error);
         res.status(500).json({ error: 'Could not load meal plan.' });
     }
@@ -102,6 +103,7 @@ router.put('/', async (req, res) => {
         res.json({ day, meal, text, eaten });
 
     } catch (error) {
+        if (pool.isConnectionError(error)) throw error;
         console.error(error);
         res.status(500).json({ error: 'Could not save meal.' });
     }
@@ -146,6 +148,7 @@ router.put('/goals', async (req, res) => {
         });
 
     } catch (error) {
+        if (pool.isConnectionError(error)) throw error;
         console.error(error);
         res.status(500).json({ error: 'Could not save macro goals.' });
     }

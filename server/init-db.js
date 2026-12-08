@@ -1,11 +1,9 @@
-const fs = require('fs');
-const path = require('path');
 const pool = require('./database');
+const { applySchema } = require('./schema');
 
 // Runs database/schema.sql against the configured database.
 async function main() {
-  const sql = fs.readFileSync(path.join(__dirname, '../database/schema.sql'), 'utf8');
-  await pool.query(sql);
+  await applySchema();
   console.log('Database tables created.');
   await pool.end();
 }
