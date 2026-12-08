@@ -12,7 +12,6 @@
         <h1>MEALDEAL</h1>
 
         <nav>
-            <a href="index.html">Home</a>
             <a href="dashboard.html">Dashboard</a>
             <a href="meal-planner.html">Meal Planner</a>
             <a href="recipes.html">Recipes</a>
@@ -47,36 +46,40 @@
             <p>Create and save your own meals to the MealDeal Recipe Library.</p>
 
             <form id="addRecipeForm">
+                <p class="required-note"><span class="required" aria-hidden="true">*</span> Required field</p>
 
-                <label for="recipeTitle">Recipe Name</label>
+                <label for="recipeTitle">Recipe Name <span class="required" aria-hidden="true">*</span></label>
                 <input
                     type="text"
                     id="recipeTitle"
                     placeholder="Example: Homemade Chicken Alfredo"
                     maxlength="100"
                     required
+                    aria-required="true"
                 >
 
-                <label for="recipeDescription">Description</label>
+                <label for="recipeDescription">Description (optional)</label>
                 <textarea
                     id="recipeDescription"
                     placeholder="Write a short description of your recipe..."
                     maxlength="500"
                 ></textarea>
 
-                <label for="recipeIngredients">Ingredients</label>
+                <label for="recipeIngredients">Ingredients <span class="required" aria-hidden="true">*</span></label>
                 <textarea
                     id="recipeIngredients"
                     placeholder="Enter each ingredient on a separate line..."
                     required
+                    aria-required="true"
                 ></textarea>
 
-                <label for="recipeInstructions">Cooking Instructions</label>
+                <label for="recipeInstructions">Cooking Instructions <span class="required" aria-hidden="true">*</span></label>
                 <textarea
                     id="recipeInstructions"
                     placeholder="Explain how to prepare your recipe..."
                     maxlength="5000"
                     required
+                    aria-required="true"
                 ></textarea>
 
                 <h3>Nutrition Information</h3>

@@ -65,40 +65,6 @@ nav a:hover {
                  0 0 15px #ffffff;
 }
 
-/* Welcome Section */
-.welcome {
-    min-height: 570px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 80px 20px;
-    background: radial-gradient(
-        circle at center,
-        #202020 0%,
-        #0c0c0c 45%,
-        #050505 100%
-    );
-}
-
-.welcome h2 {
-    color: #ffffff;
-    font-size: 50px;
-    font-weight: 800;
-    margin-bottom: 20px;
-    letter-spacing: 1px;
-    text-shadow: 0 0 10px #ffffff,
-                 0 0 25px rgba(255, 255, 255, 0.45);
-}
-
-.welcome p {
-    color: #bdbdbd;
-    font-size: 18px;
-    max-width: 600px;
-    margin-bottom: 35px;
-}
-
 /* Buttons */
 button {
     background-color: #ffffff;
@@ -114,26 +80,6 @@ button {
 
 button:hover {
     background-color: #050505;
-    color: #ffffff;
-    box-shadow: 0 0 10px #ffffff,
-                0 0 25px rgba(255, 255, 255, 0.5);
-    transform: translateY(-3px);
-}
-
-/* Get Started Button */
-.start-button {
-    display: inline-block;
-    background: #ffffff;
-    color: #050505;
-    text-decoration: none;
-    padding: 15px 35px;
-    border-radius: 6px;
-    font-weight: 700;
-    transition: 0.3s ease;
-}
-
-.start-button:hover {
-    background: #050505;
     color: #ffffff;
     box-shadow: 0 0 10px #ffffff,
                 0 0 25px rgba(255, 255, 255, 0.5);
@@ -163,13 +109,6 @@ footer {
         gap: 15px;
     }
 
-    .welcome h2 {
-        font-size: 35px;
-    }
-
-    .welcome p {
-        font-size: 16px;
-    }
 }
 
 /* Dashboard */
@@ -461,6 +400,31 @@ footer {
     gap: 12px;
     margin-bottom: 35px;
     flex-wrap: wrap;
+}
+
+.grocery-form {
+    align-items: flex-end;
+}
+
+.grocery-form .required-note {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.grocery-form .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.grocery-form .field-wide {
+    flex: 1;
+    min-width: 200px;
+}
+
+.grocery-form label {
+    color: #ffffff;
+    font-size: 14px;
 }
 
 .grocery-form input {
@@ -758,33 +722,7 @@ main {
     }
 }
 
-.welcome {
-    min-height: 620px;
-    padding: 100px 20px;
-    background:
-        linear-gradient(rgba(5, 10, 7, 0.48), rgba(5, 10, 7, 0.82)),
-        radial-gradient(circle at 50% 35%, #263d2d 0%, #111a14 42%, #080b09 78%);
-}
-
-.welcome h2 {
-    max-width: 850px;
-    font-size: clamp(36px, 6vw, 60px);
-    line-height: 1.12;
-    letter-spacing: -1px;
-    text-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
-}
-
-.welcome p {
-    color: #c2cec5;
-    line-height: 1.8;
-}
-
 button,
-.start-button {
-    border-radius: 9px;
-    font-weight: 700;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
 
 button {
     background: var(--accent);
@@ -805,18 +743,6 @@ a:focus-visible,
 input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-}
-
-.start-button {
-    background: var(--accent);
-    color: #0a170d;
-    box-shadow: 0 8px 24px rgba(103, 199, 131, 0.14);
-}
-
-.start-button:hover {
-    background: var(--accent-strong);
-    color: #07130a;
-    box-shadow: 0 8px 24px rgba(103, 199, 131, 0.25);
 }
 
 .dashboard,
@@ -1236,19 +1162,6 @@ footer {
         grid-template-columns: 1fr;
     }
 
-    .welcome {
-        min-height: 500px;
-        padding: 75px 22px;
-    }
-
-    .welcome h2 {
-        font-size: clamp(32px, 9vw, 43px);
-    }
-
-    .welcome p {
-        font-size: 15px;
-    }
-
     .recipe-search {
         flex-direction: column;
     }
@@ -1272,7 +1185,6 @@ footer {
         transition-duration: 0.01ms !important;
     }
 }
-
 
 /* Add Your Own Recipe */
 
@@ -1359,3 +1271,39 @@ footer {
     }
 }
 
+/* Required fields */
+.required {
+    color: #ff8a8a;
+    font-weight: bold;
+}
+
+.required-note {
+    color: #aaaaaa;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+input.invalid,
+.login-box input:user-invalid {
+    border-color: #ff8a8a;
+}
+
+/* Keep the footer at the bottom of the window, even on short pages */
+html {
+    height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+    width: 100%;
+}
+
+footer {
+    margin-top: auto;
+}
