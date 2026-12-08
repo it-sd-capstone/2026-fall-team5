@@ -12,7 +12,6 @@
         <h1>MEALDEAL</h1>
 
         <nav>
-            <a href="index.html">Home</a>
             <a href="dashboard.html">Dashboard</a>
             <a href="meal-planner.html">Meal Planner</a>
             <a href="recipes.html">Recipes</a>
@@ -29,11 +28,26 @@
 
         <p id="pageMessage" class="form-message" role="alert"></p>
 
-        <div class="grocery-form" id="groceryForm">
-            <input type="text" id="itemName" placeholder="Enter grocery item">
-            <input type="text" id="itemQuantity" placeholder="Quantity">
-            <button onclick="addItem()">Add Item</button>
-        </div>
+        <form class="grocery-form" id="groceryForm" novalidate>
+            <p class="required-note"><span class="required" aria-hidden="true">*</span> Required field</p>
+
+            <div class="field field-wide">
+                <label for="itemName">Item <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="itemName" placeholder="Enter grocery item" required aria-required="true" maxlength="100">
+            </div>
+
+            <div class="field">
+                <label for="itemQuantity">Quantity <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="itemQuantity" placeholder="Number, like 2" required aria-required="true" min="0.01" max="10000" step="any" inputmode="decimal">
+            </div>
+
+            <div class="field">
+                <label for="itemUnit">Unit (optional)</label>
+                <input type="text" id="itemUnit" placeholder="gal, lb, box..." maxlength="20">
+            </div>
+
+            <button type="submit">Add Item</button>
+        </form>
 
         <div class="grocery-container">
             <h3>Your Shopping List</h3>
@@ -68,7 +82,7 @@
                 checkbox.addEventListener("change", function () { toggleItem(item); });
 
                 const text = document.createElement("span");
-                text.textContent = item.quantity ? item.name + " - " + item.quantity : item.name;
+                text.textContent = item.name + " - " + item.quantity + (item.unit ? " " + item.unit : "");
                 if (item.checked) text.className = "completed";
 
                 label.appendChild(checkbox);
@@ -93,24 +107,50 @@
             }
         }
 
-        async function addItem() {
-            const name = document.getElementById("itemName").value.trim();
-            const quantity = document.getElementById("itemQuantity").value.trim();
+        // Checks the form and returns an error message, or "" when it is fine.
+        function checkForm(name, quantity) {
+            if (name === "") return "Please enter an item.";
+            if (quantity === "") return "Please enter a quantity.";
+            if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(quantity)) {
+                return 'Quantity must be a number, like 2 or 1.5. Put units such as "gal" in the unit box.';
+            }
+            const number = Number(quantity);
+            if (number < 0) return "Quantity cannot be negative.";
+            if (number === 0) return "Quantity must be greater than zero.";
+            if (number > 10000) return "Quantity must be 10,000 or less.";
+            return "";
+        }
 
-            if (name === "" || quantity === "") {
-                alert("Please enter an item and quantity.");
+        async function addItem(event) {
+            event.preventDefault();
+            const nameBox = document.getElementById("itemName");
+            const quantityBox = document.getElementById("itemQuantity");
+            const unitBox = document.getElementById("itemUnit");
+            const name = nameBox.value.trim();
+            const quantity = quantityBox.value.trim();
+
+            const problem = checkForm(name, quantity);
+            nameBox.classList.toggle("invalid", name === "");
+            quantityBox.classList.toggle("invalid", problem !== "" && name !== "");
+            if (problem) {
+                pageMessage.textContent = problem;
+                (name === "" ? nameBox : quantityBox).focus();
                 return;
             }
 
-            // Clear the boxes right away so the next item can be typed while this one saves.
-            document.getElementById("itemName").value = "";
-            document.getElementById("itemQuantity").value = "";
-
             try {
-                const data = await api("/api/grocery", "POST", { name: name, quantity: quantity });
+                const data = await api("/api/grocery", "POST", {
+                    name: name,
+                    quantity: Number(quantity),
+                    unit: unitBox.value.trim()
+                });
                 groceryItems.push(data.item);
                 pageMessage.textContent = "";
+                nameBox.value = "";
+                quantityBox.value = "";
+                unitBox.value = "";
                 displayItems();
+                nameBox.focus();
             } catch (error) {
                 showError(error);
             }
@@ -135,6 +175,8 @@
                 showError(error);
             }
         }
+
+        document.getElementById("groceryForm").addEventListener("submit", addItem);
 
         if (requireLogin(pageMessage)) {
             loadItems();

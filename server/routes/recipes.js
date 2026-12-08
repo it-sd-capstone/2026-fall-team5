@@ -165,6 +165,7 @@ router.get('/', async (req, res) => {
 
     res.json({ recipes, onlineSearchUnavailable });
   } catch (error) {
+    if (pool.isConnectionError(error)) throw error;
     console.error('Recipe database error:', error);
     res.status(500).json({ error: 'Unable to load recipes.' });
   }
@@ -247,6 +248,7 @@ router.post('/', requireAuth, async (req, res) => {
       }
     });
   } catch (error) {
+    if (pool.isConnectionError(error)) throw error;
     console.error('Save recipe error:', error);
     res.status(500).json({ error: 'Unable to save your recipe.' });
   }
@@ -278,6 +280,7 @@ router.get('/:id', async (req, res) => {
       }
     });
   } catch (error) {
+    if (pool.isConnectionError(error)) throw error;
     console.error('Recipe lookup error:', error);
     res.status(500).json({ error: 'Unable to load recipe.' });
   }

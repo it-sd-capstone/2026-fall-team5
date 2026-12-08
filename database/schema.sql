@@ -1,4 +1,4 @@
--- MealDeal schema (PostgreSQL). Safe to run more than once.
+-- MealDeal schema. Safe to run more than once.
 
 CREATE TABLE IF NOT EXISTS users (
   id            SERIAL PRIMARY KEY,
@@ -71,16 +71,44 @@ CREATE TABLE IF NOT EXISTS macro_goals (
   fat_g      INTEGER NOT NULL DEFAULT 65
 );
 
+-- Quantity is a positive number; the unit is optional text.
 CREATE TABLE IF NOT EXISTS grocery_items (
   id         SERIAL PRIMARY KEY,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name       TEXT NOT NULL,
-  quantity   TEXT NOT NULL DEFAULT '',
+  quantity   NUMERIC NOT NULL DEFAULT 1,
+  unit       TEXT NOT NULL DEFAULT '',
   checked    BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT grocery_quantity_positive CHECK (quantity > 0)
 );
+ALTER TABLE grocery_items ADD COLUMN IF NOT EXISTS unit TEXT NOT NULL DEFAULT '';
 
--- Starter recipes (shared, no owner).
+-- One-time upgrade for databases that still have the old text quantity column
+-- (for example "1 gal"). The number moves to quantity and the rest becomes the
+-- unit. Anything that is not a positive number becomes quantity 1, so no item
+-- is lost. Databases that are already upgraded skip this block.
+DO $$
+BEGIN
+  IF (SELECT data_type FROM information_schema.columns
+       WHERE table_schema = current_schema()
+         AND table_name = 'grocery_items' AND column_name = 'quantity') = 'text' THEN
+    UPDATE grocery_items SET
+      unit = trim(regexp_replace(quantity, '^\s*[0-9]+(\.[0-9]+)?', '')),
+      quantity = CASE
+        WHEN quantity ~ '^\s*[0-9]+(\.[0-9]+)?'
+         AND substring(quantity from '^\s*([0-9]+(?:\.[0-9]+)?)')::numeric > 0
+        THEN substring(quantity from '^\s*([0-9]+(?:\.[0-9]+)?)')
+        ELSE '1'
+      END;
+    ALTER TABLE grocery_items ALTER COLUMN quantity DROP DEFAULT;
+    ALTER TABLE grocery_items ALTER COLUMN quantity TYPE NUMERIC USING quantity::numeric;
+    ALTER TABLE grocery_items ALTER COLUMN quantity SET DEFAULT 1;
+    ALTER TABLE grocery_items ADD CONSTRAINT grocery_quantity_positive CHECK (quantity > 0);
+  END IF;
+END $$;
+
+-- Starter recipes.
 
 INSERT INTO recipes (title, description, ingredients, instructions, calories, protein_g, carbs_g)
 SELECT v.title, v.description, v.ingredients, v.instructions, v.calories, v.protein_g, v.carbs_g
